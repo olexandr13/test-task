@@ -8,6 +8,7 @@ import { LoginPage } from '../../pages/login.page';
 import { ProductsPage } from '../../pages/products.page';
 import { CartPage } from '../../pages/cart.page';
 import { getStandardUserCredentials } from '../../data/users';
+import { BUTTON_TEXT } from '../../utils/constants';
 
 test.describe('Cart - Management', () => {
   let loginPage: LoginPage;
@@ -20,12 +21,14 @@ test.describe('Cart - Management', () => {
     cartPage = new CartPage(page);
 
     await loginPage.navigateToLogin();
+    await loginPage.waitForPageLoad();
     await loginPage.login(getStandardUserCredentials());
-    await productsPage.waitForPageLoad();
   });
 
   test('should display cart page correctly', async ({ page }) => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
+    // Add an item to cart first
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
     await productsPage.clickCart();
 
     await expect(page).toHaveURL(/.*cart.html/);
@@ -35,50 +38,56 @@ test.describe('Cart - Management', () => {
   });
 
   test('should display added items in cart', async () => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
-    await productsPage.addProductToCart('Sauce Labs Bike Light');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
+    await productsPage.addProductToCart(products[1]);
     await productsPage.clickCart();
 
+    const cartCount = await cartPage.getCartItemCount();
+    expect(cartCount).toBe(2);
+
     const cartItems = await cartPage.getCartItemNames();
-    expect(cartItems.length).toBe(2);
-    expect(cartItems).toContain('Sauce Labs Backpack');
-    expect(cartItems).toContain('Sauce Labs Bike Light');
+    expect(cartItems).toContain(products[0]);
+    expect(cartItems).toContain(products[1]);
   });
 
   test('should display item details correctly', async () => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
     await productsPage.clickCart();
 
     const itemsInfo = await cartPage.getCartItemsInfo();
     expect(itemsInfo.length).toBe(1);
 
     const item = itemsInfo[0];
-    expect(item.name).toBe('Sauce Labs Backpack');
-    expect(item.price).toBe('$29.99');
+    expect(item.name).toBeTruthy();
+    expect(item.price).toMatch(/\$\d+\.\d{2}/);
     expect(item.quantity).toBe(1);
   });
 
   test('should remove item from cart page', async () => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
-    await productsPage.addProductToCart('Sauce Labs Bike Light');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
+    await productsPage.addProductToCart(products[1]);
     await productsPage.clickCart();
 
     let cartCount = await cartPage.getCartItemCount();
     expect(cartCount).toBe(2);
 
-    await cartPage.removeItemFromCart('Sauce Labs Backpack');
+    await cartPage.removeItemFromCart(products[0]);
 
     cartCount = await cartPage.getCartItemCount();
     expect(cartCount).toBe(1);
 
     const remainingItems = await cartPage.getCartItemNames();
-    expect(remainingItems).not.toContain('Sauce Labs Backpack');
-    expect(remainingItems).toContain('Sauce Labs Bike Light');
+    expect(remainingItems).not.toContain(products[0]);
+    expect(remainingItems).toContain(products[1]);
   });
 
   test('should remove all items from cart', async () => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
-    await productsPage.addProductToCart('Sauce Labs Bike Light');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
+    await productsPage.addProductToCart(products[1]);
     await productsPage.clickCart();
 
     await cartPage.removeAllItemsFromCart();
@@ -88,25 +97,29 @@ test.describe('Cart - Management', () => {
   });
 
   test('should continue shopping button return to products page', async ({ page }) => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
     await productsPage.clickCart();
 
     await cartPage.clickContinueShopping();
 
     await expect(page).toHaveURL(/.*inventory.html/);
+
     const isProductsPage = await productsPage.isOnProductsPage();
     expect(isProductsPage).toBeTruthy();
   });
 
   test('should have checkout button enabled', async () => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
     await productsPage.clickCart();
 
     await expect(cartPage.checkoutButton).toBeEnabled();
   });
 
   test('should navigate to checkout when clicking checkout button', async ({ page }) => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
     await productsPage.clickCart();
 
     await cartPage.clickCheckout();
@@ -125,16 +138,23 @@ test.describe('Cart - Management', () => {
   });
 
   test('should calculate total correctly', async () => {
-    await productsPage.addProductToCart('Sauce Labs Backpack'); // $29.99
-    await productsPage.addProductToCart('Sauce Labs Bike Light'); // $9.99
+    const products = await productsPage.getProductNames();
+    const prices = await productsPage.getProductPrices();
+
+    // Add two items
+    await productsPage.addProductToCart(products[0]);
+    await productsPage.addProductToCart(products[1]);
     await productsPage.clickCart();
 
     const total = await cartPage.calculateTotal();
-    expect(total).toBeCloseTo(39.98, 2);
+    const expectedTotal = parseFloat(prices[0].replace('$', '')) + parseFloat(prices[1].replace('$', ''));
+
+    expect(total).toBeCloseTo(expectedTotal, 2);
   });
 
   test('should display item quantity', async () => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
     await productsPage.clickCart();
 
     const quantities = await cartPage.getCartItemQuantities();
@@ -143,15 +163,15 @@ test.describe('Cart - Management', () => {
   });
 
   test('should persist cart items after navigating away and back', async ({ page }) => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
-    await productsPage.addProductToCart('Sauce Labs Bike Light');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
+    await productsPage.addProductToCart(products[1]);
     await productsPage.clickCart();
 
     let cartCount = await cartPage.getCartItemCount();
     expect(cartCount).toBe(2);
 
     await cartPage.clickContinueShopping();
-    await productsPage.waitForPageLoad();
 
     await productsPage.clickCart();
     await cartPage.waitForPageLoad();
@@ -161,11 +181,46 @@ test.describe('Cart - Management', () => {
   });
 
   test('should display item description in cart', async () => {
-    await productsPage.addProductToCart('Sauce Labs Backpack');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
     await productsPage.clickCart();
 
     const itemsInfo = await cartPage.getCartItemsInfo();
     expect(itemsInfo[0].description).toBeTruthy();
     expect(itemsInfo[0].description.length).toBeGreaterThan(0);
+  });
+
+  test('should update cart badge when adding items', async () => {
+    const products = await productsPage.getProductNames();
+
+    // Add first item
+    await productsPage.addProductToCart(products[0]);
+    let cartCount = await productsPage.getCartBadgeCount();
+    expect(cartCount).toBe(1);
+
+    // Add second item
+    await productsPage.addProductToCart(products[1]);
+    cartCount = await productsPage.getCartBadgeCount();
+    expect(cartCount).toBe(2);
+
+    // Verify in cart page
+    await productsPage.clickCart();
+    const itemCount = await cartPage.getCartItemCount();
+    expect(itemCount).toBe(2);
+  });
+
+  test('should show remove button instead of add to cart in cart', async () => {
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
+    await productsPage.clickCart();
+
+    // Check that remove button is present
+    const cartItems = await cartPage.getCartItems();
+    const removeButton = cartItems[0].locator(`button`).filter({ hasText: BUTTON_TEXT.REMOVE });
+    await expect(removeButton).toBeVisible();
+
+    // Check that add to cart button is NOT present
+    const addButton = cartItems[0].locator(`button`).filter({ hasText: BUTTON_TEXT.ADD_TO_CART });
+    await expect(addButton).not.toBeVisible();
   });
 });

@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { defineConfig as defineAllureConfig } from 'allure-playwright';
+import { ENV_CONFIG } from './config/env';
 
 /**
  * Playwright configuration for SauceDemo test automation framework
@@ -17,7 +17,7 @@ export default defineConfig({
     ['list'],
   ],
   use: {
-    baseURL: 'https://www.saucedemo.com',
+    baseURL: ENV_CONFIG.BASE_URL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -47,11 +47,4 @@ export default defineConfig({
       use: { ...devices['iPhone 12'] },
     },
   ],
-
-  webServer: {
-    command: 'echo "No local server needed - testing against saucedemo.com"',
-    port: 3000,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
 });

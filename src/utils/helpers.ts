@@ -2,7 +2,7 @@
  * Common helper functions for test automation
  */
 
-import { Page, Locator } from '@playwright/test';
+import { Page } from '@playwright/test';
 
 /**
  * Wait for element to be visible

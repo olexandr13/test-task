@@ -2,12 +2,36 @@
  * Products Page Object Model
  */
 
-import { Page, Locator, expect } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 import { BasePage } from './base.page';
-import { SELECTORS, PAGE_URLS } from '../../config/env';
-import { Product, SortOption } from '../types';
+import { PAGE_URLS } from '../../config/env';
+import { SortOption } from '../types';
+
+class InventorySelectors {
+  readonly CONTAINER = '#inventory_container';
+  readonly ITEM_LIST = '.inventory_list';
+  readonly ITEM = '.inventory_item';
+  readonly ITEM_NAME = '.inventory_item_name';
+  readonly ITEM_DESC = '.inventory_item_desc';
+  readonly ITEM_PRICE = '.inventory_item_price';
+  readonly ITEM_IMAGE = '.inventory_item_img';
+  readonly ADD_TO_CART_BTN = 'button[data-test^="add-to-cart"]';
+  readonly REMOVE_BTN = 'button[data-test^="remove"]';
+  readonly SORT_SELECT = '.product_sort_container';
+}
+
+class HeaderSelectors {
+  readonly CONTAINER = '#header_container';
+  readonly BURGER_MENU = '#react-burger-menu-btn';
+  readonly SHOPPING_CART = '.shopping_cart_container';
+  readonly CART_BADGE = '.shopping_cart_badge';
+  readonly CART_LINK = '.shopping_cart_link';
+}
 
 export class ProductsPage extends BasePage {
+  private readonly inventory = new InventorySelectors();
+  private readonly header = new HeaderSelectors();
+
   readonly inventoryContainer: Locator;
   readonly inventoryList: Locator;
   readonly inventoryItems: Locator;
@@ -17,12 +41,12 @@ export class ProductsPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.inventoryContainer = page.locator(SELECTORS.INVENTORY.CONTAINER);
-    this.inventoryList = page.locator(SELECTORS.INVENTORY.ITEM_LIST);
-    this.inventoryItems = page.locator(SELECTORS.INVENTORY.ITEM);
-    this.sortDropdown = page.locator(SELECTORS.INVENTORY.SORT_SELECT);
-    this.cartBadge = page.locator(SELECTORS.SHOPPING_CART.BADGE);
-    this.cartLink = page.locator(SELECTORS.HEADER.CART_LINK);
+    this.inventoryContainer = page.locator(this.inventory.CONTAINER);
+    this.inventoryList = page.locator(this.inventory.ITEM_LIST);
+    this.inventoryItems = page.locator(this.inventory.ITEM);
+    this.sortDropdown = page.locator(this.inventory.SORT_SELECT);
+    this.cartBadge = page.locator(this.header.CART_BADGE);
+    this.cartLink = page.locator(this.header.CART_LINK);
   }
 
   /**
@@ -54,7 +78,7 @@ export class ProductsPage extends BasePage {
     const items = await this.getProductElements();
 
     for (const item of items) {
-      const nameElement = item.locator(SELECTORS.INVENTORY.ITEM_NAME);
+      const nameElement = item.locator(this.inventory.ITEM_NAME);
       const name = await nameElement.textContent();
       if (name) {
         names.push(name);
@@ -72,7 +96,7 @@ export class ProductsPage extends BasePage {
     const items = await this.getProductElements();
 
     for (const item of items) {
-      const priceElement = item.locator(SELECTORS.INVENTORY.ITEM_PRICE);
+      const priceElement = item.locator(this.inventory.ITEM_PRICE);
       const price = await priceElement.textContent();
       if (price) {
         prices.push(price);
@@ -90,7 +114,7 @@ export class ProductsPage extends BasePage {
     const items = await this.getProductElements();
 
     for (const item of items) {
-      const descElement = item.locator(SELECTORS.INVENTORY.ITEM_DESC);
+      const descElement = item.locator(this.inventory.ITEM_DESC);
       const desc = await descElement.textContent();
       if (desc) {
         descriptions.push(desc);
@@ -114,7 +138,7 @@ export class ProductsPage extends BasePage {
     const items = await this.getProductElements();
 
     for (const item of items) {
-      const nameElement = item.locator(SELECTORS.INVENTORY.ITEM_NAME);
+      const nameElement = item.locator(this.inventory.ITEM_NAME);
       const itemName = await nameElement.textContent();
 
       if (itemName === name) {
@@ -132,7 +156,7 @@ export class ProductsPage extends BasePage {
     const product = await this.getProductByName(name);
 
     if (product) {
-      const priceElement = product.locator(SELECTORS.INVENTORY.ITEM_PRICE);
+      const priceElement = product.locator(this.inventory.ITEM_PRICE);
       return await priceElement.textContent();
     }
 
@@ -146,7 +170,7 @@ export class ProductsPage extends BasePage {
     const product = await this.getProductByName(productName);
 
     if (product) {
-      const addButton = product.locator(SELECTORS.INVENTORY.ADD_TO_CART_BTN).filter({ hasText: 'Add to cart' });
+      const addButton = product.locator(this.inventory.ADD_TO_CART_BTN).filter({ hasText: 'Add to cart' });
       await addButton.click();
     }
   }
@@ -158,7 +182,7 @@ export class ProductsPage extends BasePage {
     const product = await this.getProductByName(productName);
 
     if (product) {
-      const removeButton = product.locator(SELECTORS.INVENTORY.REMOVE_BTN);
+      const removeButton = product.locator(this.inventory.REMOVE_BTN);
       await removeButton.click();
     }
   }
@@ -170,7 +194,7 @@ export class ProductsPage extends BasePage {
     const items = await this.getProductElements();
 
     for (const item of items) {
-      const addButton = item.locator(SELECTORS.INVENTORY.ADD_TO_CART_BTN).filter({ hasText: 'Add to cart' });
+      const addButton = item.locator(this.inventory.ADD_TO_CART_BTN).filter({ hasText: 'Add to cart' });
       await addButton.click();
     }
   }
@@ -218,7 +242,7 @@ export class ProductsPage extends BasePage {
     const product = await this.getProductByName(productName);
 
     if (product) {
-      const removeButton = product.locator(SELECTORS.INVENTORY.REMOVE_BTN);
+      const removeButton = product.locator(this.inventory.REMOVE_BTN);
       return await removeButton.count() > 0;
     }
 
@@ -248,7 +272,7 @@ export class ProductsPage extends BasePage {
     const product = await this.getProductByName(productName);
 
     if (product) {
-      const nameLink = product.locator(SELECTORS.INVENTORY.ITEM_NAME);
+      const nameLink = product.locator(this.inventory.ITEM_NAME);
       await nameLink.click();
     }
   }
@@ -270,17 +294,9 @@ export class ProductsPage extends BasePage {
   }
 
   /**
-   * Wait for page to load
-   */
-  async waitForPageLoad(): Promise<void> {
-    await this.waitForElement(SELECTORS.INVENTORY.CONTAINER);
-    await this.waitForElement(SELECTORS.INVENTORY.SORT_SELECT);
-  }
-
-  /**
    * Verify we are on products page
    */
   async isOnProductsPage(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.INVENTORY.CONTAINER);
+    return await this.inventoryContainer.first().isVisible();
   }
 }

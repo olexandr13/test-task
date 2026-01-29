@@ -4,10 +4,20 @@
 
 import { Page, Locator } from '@playwright/test';
 import { BasePage } from './base.page';
-import { SELECTORS } from '../../config/env';
 import { MenuItem } from '../types';
 
+class SidebarSelectors {
+  readonly MENU = '.bm-menu';
+  readonly MENU_ITEMS = '.bm-menu .nav-item';
+  readonly CLOSE_BUTTON = '#react-burger-cross-btn';
+  readonly BURGER_MENU = '#react-burger-menu-btn';
+  readonly ALL_ITEMS = '#inventory_sidebar_link';
+  readonly LOGOUT = '#logout_sidebar_link';
+  readonly RESET_APP = '#reset_sidebar_link';
+}
+
 export class SidebarPage extends BasePage {
+  private readonly selectors = new SidebarSelectors();
   readonly burgerMenuButton: Locator;
   readonly sidebarMenu: Locator;
   readonly closeButton: Locator;
@@ -18,13 +28,13 @@ export class SidebarPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.burgerMenuButton = page.locator(SELECTORS.HEADER.BURGER_MENU);
-    this.sidebarMenu = page.locator(SELECTORS.SIDEBAR.MENU);
-    this.closeButton = page.locator(SELECTORS.SIDEBAR.CLOSE_BUTTON);
-    this.allItemsLink = page.locator(SELECTORS.SIDEBAR.ALL_ITEMS);
+    this.burgerMenuButton = page.locator(this.selectors.BURGER_MENU);
+    this.sidebarMenu = page.locator(this.selectors.MENU);
+    this.closeButton = page.locator(this.selectors.CLOSE_BUTTON);
+    this.allItemsLink = page.locator(this.selectors.ALL_ITEMS);
     this.aboutLink = page.locator(`[data-test="${MenuItem.ABOUT}"]`);
-    this.logoutLink = page.locator(SELECTORS.SIDEBAR.LOGOUT);
-    this.resetAppLink = page.locator(SELECTORS.SIDEBAR.RESET_APP);
+    this.logoutLink = page.locator(this.selectors.LOGOUT);
+    this.resetAppLink = page.locator(this.selectors.RESET_APP);
   }
 
   /**
@@ -32,7 +42,7 @@ export class SidebarPage extends BasePage {
    */
   async openMenu(): Promise<void> {
     await this.burgerMenuButton.click();
-    await this.waitForElement(SELECTORS.SIDEBAR.MENU);
+    await this.sidebarMenu.waitFor();
   }
 
   /**
@@ -40,14 +50,14 @@ export class SidebarPage extends BasePage {
    */
   async closeMenu(): Promise<void> {
     await this.closeButton.click();
-    await this.waitForElementHidden(SELECTORS.SIDEBAR.MENU);
+    await this.sidebarMenu.waitFor({ state: 'hidden' });
   }
 
   /**
    * Check if menu is open
    */
   async isMenuOpen(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.SIDEBAR.MENU);
+    return await this.sidebarMenu.isVisible();
   }
 
   /**
@@ -91,7 +101,7 @@ export class SidebarPage extends BasePage {
    */
   async getMenuItems(): Promise<Locator[]> {
     const items: Locator[] = [];
-    const menuItems = this.sidebarMenu.locator(SELECTORS.SIDEBAR.MENU_ITEMS);
+    const menuItems = this.sidebarMenu.locator(this.selectors.MENU_ITEMS);
     const count = await menuItems.count();
 
     for (let i = 0; i < count; i++) {
@@ -131,7 +141,7 @@ export class SidebarPage extends BasePage {
    * Wait for menu to be visible
    */
   async waitForMenu(): Promise<void> {
-    await this.waitForElement(SELECTORS.SIDEBAR.MENU);
+    await this.sidebarMenu.waitFor();
   }
 
   /**
@@ -177,6 +187,6 @@ export class SidebarPage extends BasePage {
    * Is burger menu button visible
    */
   async isBurgerMenuVisible(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.HEADER.BURGER_MENU);
+    return await this.burgerMenuButton.isVisible();
   }
 }

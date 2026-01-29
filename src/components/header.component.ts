@@ -4,9 +4,18 @@
  */
 
 import { Page, Locator } from '@playwright/test';
-import { SELECTORS } from '../../config/env';
+
+class HeaderSelectors {
+  readonly CONTAINER = '#header_container';
+  readonly BURGER_MENU = '#react-burger-menu-btn';
+  readonly SHOPPING_CART = '.shopping_cart_container';
+  readonly CART_BADGE = '.shopping_cart_badge';
+  readonly CART_LINK = '.shopping_cart_link';
+  readonly APP_LOGO = '.app_logo';
+}
 
 export class HeaderComponent {
+  private readonly selectors = new HeaderSelectors();
   readonly container: Locator;
   readonly burgerMenuButton: Locator;
   readonly shoppingCartContainer: Locator;
@@ -15,12 +24,12 @@ export class HeaderComponent {
   readonly appLogo: Locator;
 
   constructor(page: Page) {
-    this.container = page.locator(SELECTORS.HEADER.CONTAINER);
-    this.burgerMenuButton = page.locator(SELECTORS.HEADER.BURGER_MENU);
-    this.shoppingCartContainer = page.locator(SELECTORS.SHOPPING_CART);
-    this.cartLink = page.locator(SELECTORS.HEADER.CART_LINK);
-    this.cartBadge = page.locator(SELECTORS.SHOPPING_CART.BADGE);
-    this.appLogo = page.locator('.app_logo');
+    this.container = page.locator(this.selectors.CONTAINER);
+    this.burgerMenuButton = page.locator(this.selectors.BURGER_MENU);
+    this.shoppingCartContainer = page.locator(this.selectors.SHOPPING_CART);
+    this.cartLink = page.locator(this.selectors.CART_LINK);
+    this.cartBadge = page.locator(this.selectors.CART_BADGE);
+    this.appLogo = page.locator(this.selectors.APP_LOGO);
   }
 
   /**

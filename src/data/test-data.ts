@@ -83,16 +83,31 @@ export const EDGE_CASES = {
 };
 
 /**
+ * Common password for all SauceDemo users
+ */
+export const SAUCE_DEMO_PASSWORD = 'secret_sauce';
+
+/**
+ * SauceDemo usernames
+ */
+export const SAUCE_DEMO_USERS = {
+  STANDARD: 'standard_user',
+  LOCKED: 'locked_out_user',
+  PROBLEM: 'problem_user',
+  PERFORMANCE: 'performance_glitch_user',
+} as const;
+
+/**
  * Login test data
  */
 export const LOGIN_TEST_DATA = {
   VALID: {
     username: 'standard_user',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
   INVALID_USERNAME: {
     username: 'invalid_user',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
   INVALID_PASSWORD: {
     username: 'standard_user',
@@ -104,7 +119,7 @@ export const LOGIN_TEST_DATA = {
   },
   EMPTY_USERNAME: {
     username: '',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
   EMPTY_PASSWORD: {
     username: 'standard_user',
@@ -112,7 +127,7 @@ export const LOGIN_TEST_DATA = {
   },
   LOCKED_USER: {
     username: 'locked_out_user',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
 };
 
@@ -148,57 +163,9 @@ export const ERROR_MESSAGES = {
  */
 export const SUCCESS_MESSAGES = {
   CHECKOUT_COMPLETE: 'Thank you for your order!',
-  ORDER_DISPATCHED: 'Your order has been dispatched, and will arrive just as fast as you can imagine',
 };
 
 /**
  * Tax rate (8% for SauceDemo calculations)
  */
 export const TAX_RATE = 0.08;
-
-/**
- * Sample order calculations
- */
-export const ORDER_CALCULATIONS = {
-  SINGLE_ITEM: {
-    itemPrice: 29.99,
-    expectedTax: 2.4,
-    expectedTotal: 32.39,
-  },
-  MULTIPLE_ITEMS: {
-    item1Price: 29.99,
-    item2Price: 9.99,
-    item3Price: 15.99,
-    expectedSubtotal: 55.97,
-    expectedTax: 4.48,
-    expectedTotal: 60.45,
-  },
-};
-
-/**
- * Test timeout values
- */
-export const TIMEOUTS = {
-  SHORT: 3000,
-  MEDIUM: 5000,
-  LONG: 10000,
-  EXTRA_LONG: 30000,
-};
-
-/**
- * Retry configuration
- */
-export const RETRY_CONFIG = {
-  MAX_RETRIES: 3,
-  RETRY_DELAY: 1000,
-};
-
-/**
- * Browser viewport sizes for responsive testing
- */
-export const VIEWPORTS = {
-  DESKTOP: { width: 1920, height: 1080 },
-  LAPTOP: { width: 1366, height: 768 },
-  TABLET: { width: 768, height: 1024 },
-  MOBILE: { width: 375, height: 667 },
-};

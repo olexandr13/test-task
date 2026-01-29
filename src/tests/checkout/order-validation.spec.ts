@@ -24,11 +24,12 @@ test.describe('Checkout - Validation', () => {
     checkoutPage = new CheckoutPage(page);
 
     await loginPage.navigateToLogin();
+    await loginPage.waitForPageLoad();
     await loginPage.login(getStandardUserCredentials());
-    await productsPage.waitForPageLoad();
 
     // Add item to cart and navigate to checkout
-    await productsPage.addProductToCart('Sauce Labs Backpack');
+    const products = await productsPage.getProductNames();
+    await productsPage.addProductToCart(products[0]);
     await productsPage.clickCart();
     await cartPage.waitForPageLoad();
     await cartPage.clickCheckout();

@@ -2,9 +2,23 @@
  * Cart Page Object Model
  */
 
-import { Page, Locator, expect } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 import { BasePage } from './base.page';
-import { SELECTORS, PAGE_URLS } from '../../config/env';
+import { PAGE_URLS } from '../../config/env';
+
+class CartSelectors {
+  readonly CONTAINER = '#cart_contents_container';
+  readonly CART_LIST = '.cart_list';
+  readonly CART_ITEM = '.cart_item';
+  readonly CART_ITEM_NAME = '.inventory_item_name';
+  readonly CART_ITEM_DESC = '.inventory_item_desc';
+  readonly CART_ITEM_PRICE = '.inventory_item_price';
+  readonly CART_ITEM_QUANTITY = '.cart_quantity';
+  readonly CONTINUE_SHOPPING_BUTTON = '#continue-shopping';
+  readonly CHECKOUT_BUTTON = '#checkout';
+  // looks live invalid selector
+  readonly REMOVE_BUTTON = '.cart_button';
+}
 
 export interface CartItemInfo {
   name: string;
@@ -14,6 +28,7 @@ export interface CartItemInfo {
 }
 
 export class CartPage extends BasePage {
+  private readonly selectors = new CartSelectors();
   readonly cartContainer: Locator;
   readonly cartList: Locator;
   readonly cartItems: Locator;
@@ -22,11 +37,11 @@ export class CartPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.cartContainer = page.locator(SELECTORS.CART.CONTAINER);
-    this.cartList = page.locator(SELECTORS.CART.CART_LIST);
-    this.cartItems = page.locator(SELECTORS.CART.CART_ITEM);
-    this.continueShoppingButton = page.locator(SELECTORS.CART.CONTINUE_SHOPPING_BUTTON);
-    this.checkoutButton = page.locator(SELECTORS.CART.CHECKOUT_BUTTON);
+    this.cartContainer = page.locator(this.selectors.CONTAINER);
+    this.cartList = page.locator(this.selectors.CART_LIST);
+    this.cartItems = page.locator(this.selectors.CART_ITEM);
+    this.continueShoppingButton = page.locator(this.selectors.CONTINUE_SHOPPING_BUTTON);
+    this.checkoutButton = page.locator(this.selectors.CHECKOUT_BUTTON);
   }
 
   /**
@@ -73,10 +88,10 @@ export class CartPage extends BasePage {
     const items = await this.getCartItems();
 
     for (const item of items) {
-      const name = await item.locator(SELECTORS.CART.CART_ITEM_NAME).textContent();
-      const description = await item.locator(SELECTORS.CART.CART_ITEM_DESC).textContent();
-      const price = await item.locator(SELECTORS.CART.CART_ITEM_PRICE).textContent();
-      const quantityText = await item.locator(SELECTORS.CART.CART_ITEM_QUANTITY).textContent();
+      const name = await item.locator(this.selectors.CART_ITEM_NAME).textContent();
+      const description = await item.locator(this.selectors.CART_ITEM_DESC).textContent();
+      const price = await item.locator(this.selectors.CART_ITEM_PRICE).textContent();
+      const quantityText = await item.locator(this.selectors.CART_ITEM_QUANTITY).textContent();
       const quantity = quantityText ? parseInt(quantityText) : 0;
 
       itemsInfo.push({
@@ -98,7 +113,7 @@ export class CartPage extends BasePage {
     const items = await this.getCartItems();
 
     for (const item of items) {
-      const name = await item.locator(SELECTORS.CART.CART_ITEM_NAME).textContent();
+      const name = await item.locator(this.selectors.CART_ITEM_NAME).textContent();
       if (name) {
         names.push(name);
       }
@@ -115,7 +130,7 @@ export class CartPage extends BasePage {
     const items = await this.getCartItems();
 
     for (const item of items) {
-      const price = await item.locator(SELECTORS.CART.CART_ITEM_PRICE).textContent();
+      const price = await item.locator(this.selectors.CART_ITEM_PRICE).textContent();
       if (price) {
         prices.push(price);
       }
@@ -132,7 +147,7 @@ export class CartPage extends BasePage {
     const items = await this.getCartItems();
 
     for (const item of items) {
-      const quantityText = await item.locator(SELECTORS.CART.CART_ITEM_QUANTITY).textContent();
+      const quantityText = await item.locator(this.selectors.CART_ITEM_QUANTITY).textContent();
       const quantity = quantityText ? parseInt(quantityText) : 0;
       quantities.push(quantity);
     }
@@ -147,7 +162,7 @@ export class CartPage extends BasePage {
     const items = await this.getCartItems();
 
     for (const item of items) {
-      const nameElement = item.locator(SELECTORS.CART.CART_ITEM_NAME);
+      const nameElement = item.locator(this.selectors.CART_ITEM_NAME);
       const itemName = await nameElement.textContent();
 
       if (itemName === name) {
@@ -173,7 +188,7 @@ export class CartPage extends BasePage {
     const item = await this.getCartItemByName(itemName);
 
     if (item) {
-      const removeButton = item.locator(SELECTORS.CART.REMOVE_BUTTON);
+      const removeButton = item.locator(this.selectors.REMOVE_BUTTON);
       await removeButton.click();
     }
   }
@@ -185,7 +200,7 @@ export class CartPage extends BasePage {
     const items = await this.getCartItems();
 
     for (const item of items) {
-      const removeButton = item.locator(SELECTORS.CART.REMOVE_BUTTON);
+      const removeButton = item.locator(this.selectors.REMOVE_BUTTON);
       await removeButton.click();
     }
   }
@@ -226,14 +241,14 @@ export class CartPage extends BasePage {
    * Wait for page to load
    */
   async waitForPageLoad(): Promise<void> {
-    await this.waitForElement(SELECTORS.CART.CONTAINER);
+    await this.page.waitForSelector(this.selectors.CONTAINER);
   }
 
   /**
    * Verify we are on cart page
    */
   async isOnCartPage(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.CART.CONTAINER);
+    return await this.page.isVisible(this.selectors.CONTAINER);
   }
 
   /**
@@ -243,7 +258,7 @@ export class CartPage extends BasePage {
     const item = await this.getCartItemByName(itemName);
 
     if (item) {
-      const nameLink = item.locator(SELECTORS.CART.CART_ITEM_NAME);
+      const nameLink = item.locator(this.selectors.CART_ITEM_NAME);
       await nameLink.click();
     }
   }

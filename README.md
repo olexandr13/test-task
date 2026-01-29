@@ -99,7 +99,7 @@ Before setting up the project, ensure you have the following installed:
 
 1. **Clone the repository** (or navigate to the project directory):
    ```bash
-   cd test-task-avenga
+   cd test-task
    ```
 
 2. **Install dependencies**:
@@ -234,6 +234,35 @@ Customize environment-specific settings:
 - Timeout values
 - Browser selection
 - Screenshot/video settings
+- User credentials
+
+#### Environment Variables
+
+You can override default settings using environment variables:
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `BASE_URL` | Base URL of the application | `https://www.saucedemo.com` |
+| `SAUCE_USERNAME` | Username for login | `standard_user` |
+| `SAUCE_PASSWORD` | Password for login | `secret_sauce` |
+| `BROWSER` | Browser to run tests on | `chromium` |
+| `HEADLESS` | Run tests in headless mode | `true` |
+| `SCREENSHOT_ON_FAILURE` | Capture screenshots on failure | `true` |
+| `VIDEO_ON_FAILURE` | Capture videos on failure | `true` |
+| `CI` | Enable CI mode (auto-retry) | `false` |
+
+**Example usage:**
+
+```bash
+# Run tests with custom credentials
+SAUCE_USERNAME=my_user SAUCE_PASSWORD=my_pass npm test
+
+# Run tests against a different environment
+BASE_URL=https://staging.saucedemo.com npm test
+
+# Run tests on Firefox in headed mode
+BROWSER=firefox HEADLESS=false npm test
+```
 
 ### TypeScript Configuration (`tsconfig.json`)
 
