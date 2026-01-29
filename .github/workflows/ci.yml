@@ -1,0 +1,103 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run ESLint
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Run Playwright tests on Chromium
+        run: npx playwright test --project=chromium
+
+      - name: Run Playwright tests on Firefox
+        run: npx playwright test --project=firefox
+
+      - name: Run Playwright tests on WebKit
+        run: npx playwright test --project=webkit
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 30
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-report
+          path: reports/html-report/
+          retention-days: 30
+
+      - name: Upload Playwright videos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-videos
+          path: test-results/videos/
+          retention-days: 7
+
+      - name: Upload Playwright screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-screenshots
+          path: test-results/screenshots/
+          retention-days: 7
+
+      - name: Comment PR with test results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const testResults = 'reports/test-results.json';
+
+            if (fs.existsSync(testResults)) {
+              const data = JSON.parse(fs.readFileSync(testResults, 'utf8'));
+              const totalTests = data.stats?.expected || 0;
+              const failedTests = data.stats?.unexpected || 0;
+              const passedTests = totalTests - failedTests;
+
+              const comment = `## Test Results 🧪
+              - **Total Tests:** ${totalTests}
+              - **Passed:** ✅ ${passedTests}
+              - **Failed:** ❌ ${failedTests}
+              - **Duration:** ${Math.floor(data.stats?.duration / 1000)}s
+
+              [View detailed test results in artifacts](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`;
+
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            }
