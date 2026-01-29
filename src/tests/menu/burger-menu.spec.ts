@@ -8,6 +8,7 @@ import { LoginPage } from '../../pages/login.page';
 import { ProductsPage } from '../../pages/products.page';
 import { SidebarPage } from '../../pages/sidebar.page';
 import { getStandardUserCredentials } from '../../data/users';
+import { URL_PATTERNS } from '../../utils/constants';
 
 test.describe('Burger Menu', () => {
   let loginPage: LoginPage;
@@ -20,8 +21,8 @@ test.describe('Burger Menu', () => {
     sidebarPage = new SidebarPage(page);
 
     await loginPage.navigateToLogin();
+    await loginPage.waitForPageLoad();
     await loginPage.login(getStandardUserCredentials());
-    await productsPage.waitForPageLoad();
   });
 
   test('should open menu when clicking burger menu button', async () => {
@@ -65,7 +66,7 @@ test.describe('Burger Menu', () => {
     await sidebarPage.openMenu();
     await sidebarPage.logout();
 
-    await expect(page).toHaveURL(/.*index.html/);
+    await expect(page).toHaveURL(URL_PATTERNS.LOGIN);
   });
 
   test('should reset app state when clicking reset', async () => {

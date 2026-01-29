@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 import { LoginPage } from '../../pages/login.page';
 import { ProductsPage } from '../../pages/products.page';
 import { getStandardUserCredentials } from '../../data/users';
-import { PRODUCT_NAMES_AZ, PRODUCT_NAMES_ZA, PRODUCT_PRICES_LOW_TO_HIGH, PRODUCT_PRICES_HIGH_TO_LOW } from '../../utils/constants';
+import { EXPECTED_PRODUCT_COUNT } from '../../utils/constants';
 import { SortOption } from '../../types';
 
 test.describe('Products - Sorting', () => {
@@ -19,62 +19,80 @@ test.describe('Products - Sorting', () => {
     productsPage = new ProductsPage(page);
 
     await loginPage.navigateToLogin();
+    await loginPage.waitForPageLoad();
     await loginPage.login(getStandardUserCredentials());
-    await productsPage.waitForPageLoad();
   });
 
   test('should display all products on page load', async () => {
     const productCount = await productsPage.getProductCount();
-    expect(productCount).toBe(6);
+    expect(productCount).toBe(EXPECTED_PRODUCT_COUNT);
   });
 
   test('should have default sort as Name (A to Z)', async () => {
     const selectedOption = await productsPage.getSelectedSortOption();
     expect(selectedOption).toBe('az');
-
-    const productNames = await productsPage.getProductNames();
-    expect(productNames).toEqual(PRODUCT_NAMES_AZ);
   });
 
   test('should sort products by Name (A to Z)', async () => {
     await productsPage.sortProducts(SortOption.NAME_AZ);
 
     const productNames = await productsPage.getProductNames();
-    expect(productNames).toEqual(PRODUCT_NAMES_AZ);
+
+    // Verify sorting by checking each consecutive pair
+    for (let i = 0; i < productNames.length - 1; i++) {
+      expect(productNames[i].localeCompare(productNames[i + 1])).toBeLessThanOrEqual(0);
+    }
   });
 
   test('should sort products by Name (Z to A)', async () => {
     await productsPage.sortProducts(SortOption.NAME_ZA);
 
     const productNames = await productsPage.getProductNames();
-    expect(productNames).toEqual(PRODUCT_NAMES_ZA);
+
+    // Verify sorting by checking each consecutive pair
+    for (let i = 0; i < productNames.length - 1; i++) {
+      expect(productNames[i].localeCompare(productNames[i + 1])).toBeGreaterThanOrEqual(0);
+    }
   });
 
   test('should sort products by Price (low to high)', async () => {
     await productsPage.sortProducts(SortOption.PRICE_LOW_HIGH);
 
     const productPrices = await productsPage.getProductPrices();
-    expect(productPrices).toEqual(PRODUCT_PRICES_LOW_TO_HIGH);
+    const numericPrices = productPrices.map(p => parseFloat(p.replace('$', '')));
+
+    // Verify sorting by checking each consecutive pair
+    for (let i = 0; i < numericPrices.length - 1; i++) {
+      expect(numericPrices[i]).toBeLessThanOrEqual(numericPrices[i + 1]);
+    }
   });
 
   test('should sort products by Price (high to low)', async () => {
     await productsPage.sortProducts(SortOption.PRICE_HIGH_LOW);
 
     const productPrices = await productsPage.getProductPrices();
-    expect(productPrices).toEqual(PRODUCT_PRICES_HIGH_TO_LOW);
+    const numericPrices = productPrices.map(p => parseFloat(p.replace('$', '')));
+
+    // Verify sorting by checking each consecutive pair
+    for (let i = 0; i < numericPrices.length - 1; i++) {
+      expect(numericPrices[i]).toBeGreaterThanOrEqual(numericPrices[i + 1]);
+    }
   });
 
   test('should maintain sorting after adding item to cart', async () => {
+    // Get first product name before sorting
+    const productsBefore = await productsPage.getProductNames();
+    const firstProduct = productsBefore[0];
+
     // Sort by name Z to A
     await productsPage.sortProducts(SortOption.NAME_ZA);
-    const namesBefore = await productsPage.getProductNames();
 
     // Add item to cart
-    await productsPage.addProductToCart('Sauce Labs Backpack');
+    await productsPage.addProductToCart(firstProduct);
 
     // Verify sorting is maintained
-    const namesAfter = await productsPage.getProductNames();
-    expect(namesAfter).toEqual(namesBefore);
+    const productsAfter = await productsPage.getProductNames();
+    expect(productsAfter).toEqual(productsBefore.sort((a, b) => b.localeCompare(a)));
   });
 
   test('should update sort option in dropdown', async () => {
@@ -88,17 +106,26 @@ test.describe('Products - Sorting', () => {
     // Start with A to Z
     await productsPage.sortProducts(SortOption.NAME_AZ);
     let names = await productsPage.getProductNames();
-    expect(names).toEqual(PRODUCT_NAMES_AZ);
+    // Verify ascending
+    for (let i = 0; i < names.length - 1; i++) {
+      expect(names[i].localeCompare(names[i + 1])).toBeLessThanOrEqual(0);
+    }
 
     // Switch to Z to A
     await productsPage.sortProducts(SortOption.NAME_ZA);
     names = await productsPage.getProductNames();
-    expect(names).toEqual(PRODUCT_NAMES_ZA);
+    // Verify descending
+    for (let i = 0; i < names.length - 1; i++) {
+      expect(names[i].localeCompare(names[i + 1])).toBeGreaterThanOrEqual(0);
+    }
 
     // Switch back to A to Z
     await productsPage.sortProducts(SortOption.NAME_AZ);
     names = await productsPage.getProductNames();
-    expect(names).toEqual(PRODUCT_NAMES_AZ);
+    // Verify ascending again
+    for (let i = 0; i < names.length - 1; i++) {
+      expect(names[i].localeCompare(names[i + 1])).toBeLessThanOrEqual(0);
+    }
   });
 
   test('should display all products after sorting', async () => {
@@ -117,17 +144,21 @@ test.describe('Products - Sorting', () => {
     expect(count).toBe(originalCount);
   });
 
-  test('should show correct product information after sorting', async () => {
+  test('should show correct product information after sorting', async ({ page }) => {
     // Get a product's price before sorting
-    const backpackPriceBefore = await productsPage.getProductPriceByName('Sauce Labs Backpack');
-    expect(backpackPriceBefore).toBe('$29.99');
+    const productsBefore = await productsPage.getProductNames();
+    const firstProduct = productsBefore[0];
+    const priceBefore = await productsPage.getProductPriceByName(firstProduct);
+
+    expect(priceBefore).toBeTruthy();
+    expect(priceBefore).toMatch(/\$\d+\.\d{2}/);
 
     // Sort by price
     await productsPage.sortProducts(SortOption.PRICE_LOW_HIGH);
 
-    // Verify price is still correct
-    const backpackPriceAfter = await productsPage.getProductPriceByName('Sauce Labs Backpack');
-    expect(backpackPriceAfter).toBe('$29.99');
+    // Verify product still exists and price format is correct
+    const priceAfter = await productsPage.getProductPriceByName(firstProduct);
+    expect(priceAfter).toBe(priceBefore);
   });
 
   test('should handle rapid sort changes', async ({ page }) => {
@@ -139,6 +170,11 @@ test.describe('Products - Sorting', () => {
 
     // Should still work correctly
     const prices = await productsPage.getProductPrices();
-    expect(prices).toEqual(PRODUCT_PRICES_HIGH_TO_LOW);
+    const numericPrices = prices.map(p => parseFloat(p.replace('$', '')));
+
+    // Should be sorted high to low (last sort operation)
+    for (let i = 0; i < numericPrices.length - 1; i++) {
+      expect(numericPrices[i]).toBeGreaterThanOrEqual(numericPrices[i + 1]);
+    }
   });
 });

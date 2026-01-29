@@ -7,7 +7,7 @@
     "resolveJsonModule": true,
     "allowJs": true,
     "outDir": "./dist",
-    "rootDir": "./src",
+    "rootDir": ".",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
@@ -16,7 +16,7 @@
     "declarationMap": true,
     "sourceMap": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true,
+    "noUnusedParameters": true, // Note: Playwright fixture params (page, context) may show TS6133 warnings - these are false positives as fixtures are used via page objects
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "types": ["@playwright/test", "node"]

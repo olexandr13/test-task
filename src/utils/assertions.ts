@@ -2,7 +2,7 @@
  * Custom assertion utilities for test automation
  */
 
-import { Page, Locator, expect } from '@playwright/test';
+import { Page, expect } from '@playwright/test';
 import { priceStringToNumber } from './helpers';
 
 /**

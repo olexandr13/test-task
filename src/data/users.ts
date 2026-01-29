@@ -3,6 +3,7 @@
  */
 
 import { UserCredentials, TestUser, UserType } from '../types';
+import { SAUCE_DEMO_PASSWORD } from './test-data';
 
 /**
  * User credentials for testing
@@ -10,19 +11,19 @@ import { UserCredentials, TestUser, UserType } from '../types';
 export const USER_CREDENTIALS: Record<UserType, UserCredentials> = {
   [UserType.STANDARD]: {
     username: 'standard_user',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
   [UserType.LOCKED]: {
     username: 'locked_out_user',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
   [UserType.PROBLEM]: {
     username: 'problem_user',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
   [UserType.PERFORMANCE]: {
     username: 'performance_glitch_user',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
 };
 
@@ -62,7 +63,7 @@ export const INVALID_USERS = {
   },
   WRONG_USERNAME: {
     username: 'invalid_user',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
   WRONG_PASSWORD: {
     username: 'standard_user',
@@ -70,7 +71,7 @@ export const INVALID_USERS = {
   },
   EMPTY_USERNAME: {
     username: '',
-    password: 'secret_sauce',
+    password: SAUCE_DEMO_PASSWORD,
   },
   EMPTY_PASSWORD: {
     username: 'standard_user',
@@ -87,7 +88,11 @@ export function getUserCredentials(userType: UserType): UserCredentials {
 
 /**
  * Get standard user credentials (most commonly used)
+ * Can be overridden via environment variables SAUCE_USERNAME and SAUCE_PASSWORD
  */
 export function getStandardUserCredentials(): UserCredentials {
-  return USER_CREDENTIALS[UserType.STANDARD];
+  return {
+    username: process.env.SAUCE_USERNAME || USER_CREDENTIALS[UserType.STANDARD].username,
+    password: process.env.SAUCE_PASSWORD || USER_CREDENTIALS[UserType.STANDARD].password,
+  };
 }

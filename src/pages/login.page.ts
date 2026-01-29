@@ -4,10 +4,19 @@
 
 import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from './base.page';
-import { SELECTORS, PAGE_URLS } from '../../config/env';
+import { PAGE_URLS } from '../../config/env';
 import { UserCredentials } from '../types';
 
+class LoginSelectors {
+  readonly USERNAME_INPUT = '#user-name';
+  readonly PASSWORD_INPUT = '#password';
+  readonly LOGIN_BUTTON = '#login-button';
+  readonly ERROR_MESSAGE = '[data-test="error"]';
+  readonly ERROR_BUTTON = '.error-button';
+}
+
 export class LoginPage extends BasePage {
+  private readonly selectors = new LoginSelectors();
   readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
@@ -16,11 +25,11 @@ export class LoginPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.usernameInput = page.locator(SELECTORS.LOGIN.USERNAME_INPUT);
-    this.passwordInput = page.locator(SELECTORS.LOGIN.PASSWORD_INPUT);
-    this.loginButton = page.locator(SELECTORS.LOGIN.LOGIN_BUTTON);
-    this.errorMessage = page.locator(SELECTORS.LOGIN.ERROR_MESSAGE);
-    this.errorButton = page.locator(SELECTORS.LOGIN.ERROR_BUTTON);
+    this.usernameInput = page.locator(this.selectors.USERNAME_INPUT);
+    this.passwordInput = page.locator(this.selectors.PASSWORD_INPUT);
+    this.loginButton = page.locator(this.selectors.LOGIN_BUTTON);
+    this.errorMessage = page.locator(this.selectors.ERROR_MESSAGE);
+    this.errorButton = page.locator(this.selectors.ERROR_BUTTON);
   }
 
   /**
@@ -52,14 +61,14 @@ export class LoginPage extends BasePage {
    * Get error message text
    */
   async getErrorMessage(): Promise<string> {
-    return await this.errorMessage.textContent();
+    return (await this.errorMessage.textContent()) || '';
   }
 
   /**
    * Check if error message is displayed
    */
   async isErrorMessageDisplayed(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.LOGIN.ERROR_MESSAGE);
+    return await this.errorMessage.isVisible();
   }
 
   /**
@@ -124,15 +133,15 @@ export class LoginPage extends BasePage {
    * Wait for page to load
    */
   async waitForPageLoad(): Promise<void> {
-    await this.waitForElement(SELECTORS.LOGIN.USERNAME_INPUT);
-    await this.waitForElement(SELECTORS.LOGIN.PASSWORD_INPUT);
-    await this.waitForElement(SELECTORS.LOGIN.LOGIN_BUTTON);
+    await this.usernameInput.waitFor();
+    await this.passwordInput.waitFor();
+    await this.loginButton.waitFor();
   }
 
   /**
    * Verify we are on login page
    */
   async isOnLoginPage(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.LOGIN.USERNAME_INPUT);
+    return await this.usernameInput.isVisible();
   }
 }

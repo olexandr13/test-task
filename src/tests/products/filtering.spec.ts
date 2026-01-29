@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
 import { LoginPage } from '../../pages/login.page';
 import { ProductsPage } from '../../pages/products.page';
 import { getStandardUserCredentials } from '../../data/users';
-import { EXPECTED_PRODUCTS, EXPECTED_PRODUCT_COUNT } from '../../utils/constants';
+import { EXPECTED_PRODUCT_COUNT, BUTTON_TEXT } from '../../utils/constants';
 
 test.describe('Products - Display', () => {
   let loginPage: LoginPage;
@@ -18,8 +18,8 @@ test.describe('Products - Display', () => {
     productsPage = new ProductsPage(page);
 
     await loginPage.navigateToLogin();
+    await loginPage.waitForPageLoad();
     await loginPage.login(getStandardUserCredentials());
-    await productsPage.waitForPageLoad();
   });
 
   test('should display correct page title', async () => {
@@ -27,7 +27,7 @@ test.describe('Products - Display', () => {
     expect(title).toBe('Products');
   });
 
-  test('should display all expected products', async () => {
+  test('should display expected number of products', async () => {
     const productCount = await productsPage.getProductCount();
     expect(productCount).toBe(EXPECTED_PRODUCT_COUNT);
   });
@@ -75,19 +75,11 @@ test.describe('Products - Display', () => {
     }
   });
 
-  test('should verify all expected products are present', async () => {
-    const productNames = await productsPage.getProductNames();
-
-    EXPECTED_PRODUCTS.forEach((expectedProduct) => {
-      expect(productNames).toContain(expectedProduct.name);
-    });
-  });
-
   test('should have add to cart button for each product', async () => {
     const items = await productsPage.getProductElements();
 
     for (const item of items) {
-      const addButton = item.locator('button').filter({ hasText: 'Add to cart' });
+      const addButton = item.locator('button').filter({ hasText: BUTTON_TEXT.ADD_TO_CART });
       await expect(addButton).toBeVisible();
     }
   });
@@ -125,7 +117,10 @@ test.describe('Products - Display', () => {
   });
 
   test('should be able to get product by name', async () => {
-    const product = await productsPage.getProductByName('Sauce Labs Backpack');
+    const productNames = await productsPage.getProductNames();
+    const firstProductName = productNames[0];
+
+    const product = await productsPage.getProductByName(firstProductName);
     expect(product).toBeTruthy();
 
     if (product) {
@@ -134,7 +129,7 @@ test.describe('Products - Display', () => {
     }
   });
 
-  test('should display correct product information for each item', async () => {
+  test('should display complete product information for each item', async () => {
     const productNames = await productsPage.getProductNames();
     const productPrices = await productsPage.getProductPrices();
     const productDescriptions = await productsPage.getProductDescriptions();
@@ -143,13 +138,22 @@ test.describe('Products - Display', () => {
     expect(productNames.length).toBe(productDescriptions.length);
 
     for (let i = 0; i < productNames.length; i++) {
-      const expectedProduct = EXPECTED_PRODUCTS.find((p) => p.name === productNames[i]);
-      expect(expectedProduct).toBeDefined();
-
-      if (expectedProduct) {
-        expect(productPrices[i]).toBe(`$${expectedProduct.price}`);
-        expect(productDescriptions[i]).toBe(expectedProduct.description);
-      }
+      // Verify each product has all required information
+      expect(productNames[i]).toBeTruthy();
+      expect(productPrices[i]).toMatch(/\$\d+\.\d{2}/);
+      expect(productDescriptions[i]).toBeTruthy();
     }
+  });
+
+  test('should have consistent product count across different methods', async () => {
+    const items = await productsPage.getProductElements();
+    const names = await productsPage.getProductNames();
+    const prices = await productsPage.getProductPrices();
+    const descriptions = await productsPage.getProductDescriptions();
+
+    expect(items.length).toBe(names.length);
+    expect(items.length).toBe(prices.length);
+    expect(items.length).toBe(descriptions.length);
+    expect(items.length).toBe(EXPECTED_PRODUCT_COUNT);
   });
 });

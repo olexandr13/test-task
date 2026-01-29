@@ -5,11 +5,41 @@
 
 import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from './base.page';
-import { SELECTORS, PAGE_URLS } from '../../config/env';
+import { PAGE_URLS } from '../../config/env';
 import { CheckoutInfo } from '../types';
 
+class CheckoutStepOneSelectors {
+  readonly FIRST_NAME = '#first-name';
+  readonly LAST_NAME = '#last-name';
+  readonly POSTAL_CODE = '#postal-code';
+  readonly CONTINUE = '#continue';
+  readonly CANCEL = '#cancel';
+  readonly ERROR_MESSAGE = '[data-test="error"]';
+}
+
+class CheckoutStepTwoSelectors {
+  readonly SUMMARY_INFO = '.summary_info';
+  readonly SUMMARY_SUBTOTAL = '.summary_subtotal_label';
+  readonly SUMMARY_TAX = '.summary_tax_label';
+  readonly SUMMARY_TOTAL = '.summary_total_label';
+  readonly CART_LIST = '.cart_list';
+  readonly CART_ITEM = '.cart_item';
+  readonly FINISH = '#finish';
+  readonly CANCEL = '#cancel';
+}
+
+class CheckoutCompleteSelectors {
+  readonly COMPLETE_HEADER = '.complete-header';
+  readonly COMPLETE_TEXT = '.complete-text';
+  readonly BACK_HOME = '#back-to-products';
+}
+
 export class CheckoutPage extends BasePage {
-  // Checkout Step One
+  private stepOne = new CheckoutStepOneSelectors();
+  private stepTwo = new CheckoutStepTwoSelectors();
+  private complete = new CheckoutCompleteSelectors();
+
+  // Step One
   readonly firstNameInput: Locator;
   readonly lastNameInput: Locator;
   readonly postalCodeInput: Locator;
@@ -17,7 +47,7 @@ export class CheckoutPage extends BasePage {
   readonly cancelButton: Locator;
   readonly errorMessage: Locator;
 
-  // Checkout Step Two
+  // Step Two
   readonly summaryInfo: Locator;
   readonly summarySubtotal: Locator;
   readonly summaryTax: Locator;
@@ -25,7 +55,7 @@ export class CheckoutPage extends BasePage {
   readonly finishButton: Locator;
   readonly cartItems: Locator;
 
-  // Checkout Complete
+  // Complete
   readonly completeHeader: Locator;
   readonly completeText: Locator;
   readonly backHomeButton: Locator;
@@ -33,25 +63,25 @@ export class CheckoutPage extends BasePage {
   constructor(page: Page) {
     super(page);
     // Step One
-    this.firstNameInput = page.locator(SELECTORS.CHECKOUT.FIRST_NAME);
-    this.lastNameInput = page.locator(SELECTORS.CHECKOUT.LAST_NAME);
-    this.postalCodeInput = page.locator(SELECTORS.CHECKOUT.POSTAL_CODE);
-    this.continueButton = page.locator(SELECTORS.CHECKOUT.CONTINUE_BUTTON);
-    this.cancelButton = page.locator(SELECTORS.CHECKOUT.CANCEL_BUTTON);
-    this.errorMessage = page.locator(SELECTORS.CHECKOUT.ERROR_MESSAGE);
+    this.firstNameInput = page.locator(this.stepOne.FIRST_NAME);
+    this.lastNameInput = page.locator(this.stepOne.LAST_NAME);
+    this.postalCodeInput = page.locator(this.stepOne.POSTAL_CODE);
+    this.continueButton = page.locator(this.stepOne.CONTINUE);
+    this.cancelButton = page.locator(this.stepOne.CANCEL);
+    this.errorMessage = page.locator(this.stepOne.ERROR_MESSAGE);
 
     // Step Two
-    this.summaryInfo = page.locator(SELECTORS.CHECKOUT.SUMMARY_INFO);
-    this.summarySubtotal = page.locator(SELECTORS.CHECKOUT.SUMMARY_SUBTOTAL);
-    this.summaryTax = page.locator(SELECTORS.CHECKOUT.SUMMARY_TAX);
-    this.summaryTotal = page.locator(SELECTORS.CHECKOUT.SUMMARY_TOTAL);
-    this.finishButton = page.locator(SELECTORS.CHECKOUT.FINISH_BUTTON);
-    this.cartItems = page.locator(SELECTORS.CHECKOUT.CART_ITEM);
+    this.summaryInfo = page.locator(this.stepTwo.SUMMARY_INFO);
+    this.summarySubtotal = page.locator(this.stepTwo.SUMMARY_SUBTOTAL);
+    this.summaryTax = page.locator(this.stepTwo.SUMMARY_TAX);
+    this.summaryTotal = page.locator(this.stepTwo.SUMMARY_TOTAL);
+    this.finishButton = page.locator(this.stepTwo.FINISH);
+    this.cartItems = page.locator(this.stepTwo.CART_ITEM);
 
     // Complete
-    this.completeHeader = page.locator(SELECTORS.CHECKOUT.COMPLETE_HEADER);
-    this.completeText = page.locator(SELECTORS.CHECKOUT.COMPLETE_TEXT);
-    this.backHomeButton = page.locator(SELECTORS.CHECKOUT.BACK_HOME_BUTTON);
+    this.completeHeader = page.locator(this.complete.COMPLETE_HEADER);
+    this.completeText = page.locator(this.complete.COMPLETE_TEXT);
+    this.backHomeButton = page.locator(this.complete.BACK_HOME);
   }
 
   /**
@@ -118,7 +148,7 @@ export class CheckoutPage extends BasePage {
    * Is error message displayed
    */
   async isErrorMessageDisplayed(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.CHECKOUT.ERROR_MESSAGE);
+    return await this.errorMessage.isVisible();
   }
 
   /**
@@ -266,58 +296,58 @@ export class CheckoutPage extends BasePage {
     await this.clickContinue();
 
     // Wait for overview page
-    await this.waitForElement(SELECTORS.CHECKOUT.SUMMARY_INFO);
+    await this.summaryInfo.waitFor();
 
     // Finish order
     await this.clickFinish();
 
     // Wait for completion page
-    await this.waitForElement(SELECTORS.CHECKOUT.COMPLETE_HEADER);
+    await this.completeHeader.waitFor();
   }
 
   /**
    * Wait for checkout step one to load
    */
   async waitForCheckoutStepOne(): Promise<void> {
-    await this.waitForElement(SELECTORS.CHECKOUT.FIRST_NAME);
-    await this.waitForElement(SELECTORS.CHECKOUT.LAST_NAME);
-    await this.waitForElement(SELECTORS.CHECKOUT.POSTAL_CODE);
+    await this.firstNameInput.waitFor();
+    await this.lastNameInput.waitFor();
+    await this.postalCodeInput.waitFor();
   }
 
   /**
    * Wait for checkout step two to load
    */
   async waitForCheckoutStepTwo(): Promise<void> {
-    await this.waitForElement(SELECTORS.CHECKOUT.SUMMARY_INFO);
-    await this.waitForElement(SELECTORS.CHECKOUT.FINISH_BUTTON);
+    await this.summaryInfo.waitFor();
+    await this.finishButton.waitFor();
   }
 
   /**
    * Wait for checkout complete page to load
    */
   async waitForCheckoutComplete(): Promise<void> {
-    await this.waitForElement(SELECTORS.CHECKOUT.COMPLETE_HEADER);
-    await this.waitForElement(SELECTORS.CHECKOUT.BACK_HOME_BUTTON);
+    await this.completeHeader.waitFor();
+    await this.backHomeButton.waitFor();
   }
 
   /**
    * Check if on checkout step one
    */
   async isOnCheckoutStepOne(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.CHECKOUT.FIRST_NAME);
+    return await this.firstNameInput.isVisible();
   }
 
   /**
    * Check if on checkout step two
    */
   async isOnCheckoutStepTwo(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.CHECKOUT.SUMMARY_INFO);
+    return await this.summaryInfo.isVisible();
   }
 
   /**
    * Check if on checkout complete page
    */
   async isOnCheckoutComplete(): Promise<boolean> {
-    return await this.isElementVisible(SELECTORS.CHECKOUT.COMPLETE_HEADER);
+    return await this.completeHeader.isVisible();
   }
 }

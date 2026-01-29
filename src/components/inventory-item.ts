@@ -4,9 +4,19 @@
  */
 
 import { Page, Locator } from '@playwright/test';
-import { SELECTORS } from '../../config/env';
+
+class InventoryItemSelectors {
+  readonly ITEM = '.inventory_item';
+  readonly ITEM_NAME = '.inventory_item_name';
+  readonly IMAGE = '.inventory_item_img';
+  readonly DESCRIPTION = '.inventory_item_desc';
+  readonly PRICE = '.inventory_item_price';
+  readonly ADD_TO_CART = 'button[data-test^="add-to-cart"]';
+  readonly REMOVE = 'button[data-test^="remove"]';
+}
 
 export class InventoryItemComponent {
+  private readonly selectors = new InventoryItemSelectors();
   readonly container: Locator;
   readonly nameLink: Locator;
   readonly image: Locator;
@@ -19,13 +29,13 @@ export class InventoryItemComponent {
     if (rootLocator) {
       this.container = rootLocator;
     } else {
-      this.container = page.locator(SELECTORS.INVENTORY.ITEM);
+      this.container = page.locator(this.selectors.ITEM);
     }
 
-    this.nameLink = this.container.locator(SELECTORS.INVENTORY.ITEM_NAME);
-    this.image = this.container.locator(SELECTORS.INVENTORY.ITEM_IMAGE);
-    this.description = this.container.locator(SELECTORS.INVENTORY.ITEM_DESC);
-    this.price = this.container.locator(SELECTORS.INVENTORY.ITEM_PRICE);
+    this.nameLink = this.container.locator(this.selectors.ITEM_NAME);
+    this.image = this.container.locator(this.selectors.IMAGE);
+    this.description = this.container.locator(this.selectors.DESCRIPTION);
+    this.price = this.container.locator(this.selectors.PRICE);
     this.addToCartButton = this.container.locator('button').filter({ hasText: 'Add to cart' });
     this.removeButton = this.container.locator('button').filter({ hasText: 'Remove' });
   }

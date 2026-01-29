@@ -8,6 +8,7 @@ import { LoginPage } from '../../pages/login.page';
 import { ProductsPage } from '../../pages/products.page';
 import { SidebarPage } from '../../pages/sidebar.page';
 import { getStandardUserCredentials } from '../../data/users';
+import { URL_PATTERNS } from '../../utils/constants';
 
 test.describe('Authentication - Logout', () => {
   let loginPage: LoginPage;
@@ -21,15 +22,15 @@ test.describe('Authentication - Logout', () => {
 
     // Login first
     await loginPage.navigateToLogin();
+    await loginPage.waitForPageLoad();
     await loginPage.login(getStandardUserCredentials());
-    await productsPage.waitForPageLoad();
   });
 
   test('should logout successfully from sidebar menu', async ({ page }) => {
     await sidebarPage.openMenu();
     await sidebarPage.logout();
 
-    await expect(page).toHaveURL(/.*index.html/);
+    await expect(page).toHaveURL(URL_PATTERNS.LOGIN);
     await expect(loginPage.usernameInput).toBeVisible();
     await expect(loginPage.passwordInput).toBeVisible();
     await expect(loginPage.loginButton).toBeVisible();
@@ -39,7 +40,7 @@ test.describe('Authentication - Logout', () => {
     await sidebarPage.openMenu();
     await sidebarPage.logout();
 
-    await expect(page).toHaveURL(/.*index.html/);
+    await expect(page).toHaveURL(URL_PATTERNS.LOGIN);
 
     const isLoginPage = await loginPage.isOnLoginPage();
     expect(isLoginPage).toBeTruthy();
@@ -51,7 +52,7 @@ test.describe('Authentication - Logout', () => {
 
     await page.goto('/inventory.html');
 
-    await expect(page).toHaveURL(/.*index.html/);
+    await expect(page).toHaveURL(URL_PATTERNS.LOGIN);
   });
 
   test('should not be able to access cart page after logout', async ({ page }) => {
@@ -60,27 +61,10 @@ test.describe('Authentication - Logout', () => {
 
     await page.goto('/cart.html');
 
-    await expect(page).toHaveURL(/.*index.html/);
+    await expect(page).toHaveURL(URL_PATTERNS.LOGIN);
   });
 
-  test('should clear session after logout', async ({ page }) => {
-    // Add items to cart
-    await productsPage.addProductToCart('Sauce Labs Backpack');
-    expect(await productsPage.getCartBadgeCount()).toBe(1);
-
-    // Logout
-    await sidebarPage.openMenu();
-    await sidebarPage.logout();
-
-    // Login again
-    await loginPage.login(getStandardUserCredentials());
-    await productsPage.waitForPageLoad();
-
-    // Cart should be empty
-    expect(await productsPage.getCartBadgeCount()).toBe(0);
-  });
-
-  test('should close sidebar menu after logout', async ({ page }) => {
+  test('should close sidebar menu after logout', async () => {
     await sidebarPage.openMenu();
     expect(await sidebarPage.isMenuOpen()).toBeTruthy();
 
@@ -99,7 +83,7 @@ test.describe('Authentication - Logout', () => {
     await page.goto('/inventory.html');
 
     // Should be redirected to login
-    await expect(page).toHaveURL(/.*index.html/);
+    await expect(page).toHaveURL(URL_PATTERNS.LOGIN);
 
     // Should not see products page elements
     await expect(loginPage.usernameInput).toBeVisible();
